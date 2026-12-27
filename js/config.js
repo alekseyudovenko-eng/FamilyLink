@@ -1,9 +1,20 @@
-// Настройки соединения. По умолчанию используется бесплатный публичный сервер PeerJS:
-// через него устройства только находят друг друга, сами сообщения идут напрямую.
+// Настройки соединения. Для поиска друг друга используется бесплатный публичный сервер PeerJS,
+// сами сообщения идут напрямую между устройствами.
 //
-// Если на каком-то Wi-Fi или мобильной сети не соединяется, добавьте свой TURN-сервер:
-// window.KRUMPET_CONFIG = { peer: { config: { iceServers: [
-//   { urls: 'stun:stun.l.google.com:19302' },
-//   { urls: 'turn:example.com:3478', username: '...', credential: '...' },
-// ] } } };
-window.KRUMPET_CONFIG = { peer: {} };
+// STUN помогает устройствам узнать свой внешний адрес; серверов несколько на случай,
+// если какой-то из них в вашей сети не отвечает. STUN-сервер видит IP-адрес устройства.
+// TURN пересылает зашифрованный поток, когда прямой путь невозможен.
+// Здесь можно указать свой TURN-сервер вместо общего сервера PeerJS.
+window.KRUMPET_CONFIG = {
+  peer: {
+    config: {
+      sdpSemantics: 'unified-plan',
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun.rtc.yandex.net:3478' },
+        { urls: 'stun:stun.nextcloud.com:3478' },
+        { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' },
+      ],
+    },
+  },
+};

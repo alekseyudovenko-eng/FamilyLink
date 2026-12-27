@@ -4,7 +4,8 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  // no-store — это проверка связи, ей нужна настоящая сеть, а не кэш
+  if (e.request.method !== 'GET' || url.origin !== location.origin || e.request.cache === 'no-store') return;
   e.respondWith(
     fetch(e.request)
       .then((res) => {

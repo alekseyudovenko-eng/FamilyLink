@@ -91,3 +91,6 @@ dialog input { margin-bottom: 8px; }
 #toast { position: fixed; left: 50%; top: 70px; pointer-events: none; transform: translateX(-50%); background: var(--text); color: #fff; padding: 10px 16px; border-radius: 14px; width: max-content; max-width: 92vw; z-index: 20; }
 /* Под маленькое окно звонка освобождаем место, чтобы оно не закрывало кнопки */
 main:has(> #tab-video.mini) > .tab.active { padding-top: 124px; }
+#status { cursor: pointer; }
+#checkResult { list-style: none; padding: 0; text-align: left; overflow-wrap: anywhere; }
+#checkResult li { padding: 3px 0; }

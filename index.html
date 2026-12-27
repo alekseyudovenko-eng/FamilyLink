@@ -39,7 +39,7 @@
       <img src="icons/icon.svg" alt="" width="36" height="36">
       <div class="who">
         <strong id="partnerName">Крумпет</strong>
-        <span id="status" role="status">Подключаемся…</span>
+        <span id="status" role="status" title="Проверить связь">Подключаемся…</span>
       </div>
       <button id="callBtn" class="round" title="Позвонить" aria-label="Позвонить" disabled>📞</button>
       <button id="menuBtn" class="round plain" title="Настройки" aria-label="Настройки">⚙️</button>
@@ -111,9 +111,21 @@
       <input id="inviteLink" readonly>
       <button class="primary" id="shareInviteBtn">Поделиться приглашением</button>
     </div>
+    <p><button id="checkBtn">📶 Проверить связь</button></p>
     <div class="row">
       <button id="resetBtn" class="danger">Выйти и стереть всё на этом устройстве</button>
       <button id="closeMenuBtn">Закрыть</button>
+    </div>
+  </dialog>
+
+  <dialog id="check">
+    <h2>Проверка связи</h2>
+    <ul id="checkResult"></ul>
+    <p id="checkVerdict" role="status"></p>
+    <div class="row">
+      <button class="primary" id="runCheckBtn">Проверить ещё раз</button>
+      <button id="copyCheckBtn">Скопировать отчёт</button>
+      <button id="closeCheckBtn">Закрыть</button>
     </div>
   </dialog>
 

@@ -5,6 +5,7 @@ import { createChat } from './chat.js';
 import { createFiles } from './files.js';
 import { createCall } from './call.js';
 import { createGames } from './games.js';
+import { createCheck } from './check.js';
 
 const KEY = 'krumpet';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
@@ -105,6 +106,7 @@ async function main(me) {
   call = createCall(net, { showVideo: () => showTab('video'), getName: () => partner });
   games = createGames(net, notify);
   games.render();
+  createCheck(net);
   await chat.load();
   for (const f of (await store.all('files')).sort((a, b) => a.at - b.at)) files.show(f);
   net.start(); // соединяемся, когда история уже на экране
