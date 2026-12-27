@@ -1,130 +1,126 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Business Video Call (8x8 JaaS)</title>
-    <link rel="icon" href="data:;base64,iVBORw0KGgo=">
-    
-    <!-- Подключаем SDK конкретно под ваш App ID -->
-    <script src='https://8x8.vc/vpaas-magic-cookie-ed937926a1534c09a24d94d11c7bd415/external_api.js' async></script>
-    
-    <style>
-        :root { --bg-color: #f4f4f4; --panel-bg: #fff; --text-color: #333; --accent-color: #000; --border-color: #ccc; }
-        body { font-family: 'Helvetica Neue', Arial, sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
-        .workspace { flex: 1; position: relative; background: #000; }
-        #jaas-container { width: 100%; height: 100%; }
-        .control-panel { height: 60px; background: var(--panel-bg); border-top: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; z-index: 100; }
-        .room-info { font-family: monospace; font-size: 14px; background: #f0f0f0; padding: 8px 12px; border-radius: 4px; border: 1px solid #ccc; cursor: pointer; user-select: none; }
-        .room-info:hover { background: #e0e0e0; }
-        .controls { display: flex; gap: 10px; }
-        .btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; text-transform: uppercase; font-weight: 500; }
-        .btn-danger { background: #dc3545; color: white; }
-        .btn-danger:hover { opacity: 0.8; }
-        .status-msg { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.7); color: white; padding: 5px 15px; border-radius: 20px; font-size: 12px; z-index: 1000; pointer-events: none; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6b755">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' https: wss:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Крумпет</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-    <div class="workspace">
-        <div class="status-msg" id="statusMsg">Загрузка 8x8...</div>
-        <div id="jaas-container"></div>
-    </div>
+  <section id="setup" class="screen" hidden>
+    <img src="icons/icon.svg" alt="" width="96" height="96">
+    <h1>Крумпет</h1>
+    <p>Уютное место для двоих: видеосвязь, чат, игры и файлы.</p>
 
-    <div class="control-panel">
-        <div class="room-info" id="roomIdDisplay" title="Нажмите, чтобы скопировать ссылку">Генерация ID...</div>
-        <div class="controls">
-            <button class="btn btn-danger" onclick="hangup()">Завершить</button>
+    <form id="setupForm">
+      <label>Как тебя зовут?
+        <input id="nameInput" required maxlength="30" autocomplete="off" placeholder="Имя">
+      </label>
+      <button class="primary" id="setupBtn">Создать нашу комнату</button>
+      <details id="joinBox">
+        <summary>У меня уже есть приглашение</summary>
+        <label>Ссылка-приглашение
+          <input id="linkInput" autocomplete="off" placeholder="Вставь ссылку сюда">
+        </label>
+        <button type="button" id="joinBtn">Войти по ссылке</button>
+      </details>
+    </form>
+  </section>
+
+  <div id="app" hidden>
+    <header>
+      <img src="icons/icon.svg" alt="" width="36" height="36">
+      <div class="who">
+        <strong id="partnerName">Крумпет</strong>
+        <span id="status" role="status">Подключаемся…</span>
+      </div>
+      <button id="callBtn" class="round" title="Позвонить" aria-label="Позвонить" disabled>📞</button>
+      <button id="menuBtn" class="round plain" title="Настройки" aria-label="Настройки">⚙️</button>
+    </header>
+
+    <main>
+      <section id="tab-chat" class="tab active">
+        <ol id="messages" aria-live="polite"></ol>
+        <div id="emojis"></div>
+        <form id="chatForm">
+          <label class="round plain attach" title="Отправить файл">📎<input type="file" id="chatFile" multiple></label>
+          <input id="chatInput" maxlength="4000" autocomplete="off" placeholder="Напиши что-нибудь…">
+          <button class="round primary" aria-label="Отправить">➤</button>
+        </form>
+      </section>
+
+      <section id="tab-video" class="tab">
+        <div id="stage">
+          <video id="remoteVideo" autoplay playsinline></video>
+          <video id="screenVideo" autoplay playsinline hidden></video>
+          <video id="localVideo" autoplay playsinline muted></video>
+          <p id="stageHint">Нажми 📞, чтобы позвонить</p>
+          <div id="callControls">
+            <button class="round" id="micBtn" title="Микрофон" aria-label="Микрофон" hidden>🎤</button>
+            <button class="round" id="camBtn" title="Камера" aria-label="Камера" hidden>📷</button>
+            <button class="round" id="flipBtn" title="Другая камера" aria-label="Другая камера" hidden>🔄</button>
+            <button class="round" id="shareBtn" title="Показать экран" aria-label="Показать экран" disabled>🖥️</button>
+            <button class="round" id="fullBtn" title="На весь экран" aria-label="На весь экран">⛶</button>
+            <button class="round danger" id="hangupBtn" title="Завершить" aria-label="Завершить звонок" hidden>✖</button>
+          </div>
         </div>
+      </section>
+
+      <section id="tab-games" class="tab">
+        <nav id="gameMenu"></nav>
+        <div id="gameArea"></div>
+      </section>
+
+      <section id="tab-files" class="tab">
+        <label class="drop" id="dropZone">
+          <span>📂 Выбери файлы или перетащи сюда</span>
+          <small>до 200 МБ каждый</small>
+          <input type="file" id="fileInput" multiple>
+        </label>
+        <ul id="fileList"></ul>
+      </section>
+    </main>
+
+    <nav id="tabs">
+      <button data-tab="chat" class="active">💬<span>Чат</span></button>
+      <button data-tab="video">🎥<span>Видео</span></button>
+      <button data-tab="games">🎲<span>Игры</span></button>
+      <button data-tab="files">📁<span>Файлы</span></button>
+    </nav>
+  </div>
+
+  <dialog id="incoming">
+    <h2 id="incomingText">Звонок!</h2>
+    <div class="row">
+      <button class="primary" id="acceptBtn">Ответить</button>
+      <button class="danger" id="declineBtn">Не сейчас</button>
     </div>
+  </dialog>
 
-    <script>
-        // Ваш App ID из примера
-        const APP_ID = 'vpaas-magic-cookie-ed937926a1534c09a24d94d11c7bd415';
-        
-        let api = null;
-        let roomName = '';
+  <dialog id="menu">
+    <h2>Настройки</h2>
+    <div id="inviteBox">
+      <p>Отправь эту ссылку только тому, с кем будешь общаться. Кто её получит, сможет войти в комнату.</p>
+      <input id="inviteLink" readonly>
+      <button class="primary" id="shareInviteBtn">Поделиться приглашением</button>
+    </div>
+    <div class="row">
+      <button id="resetBtn" class="danger">Выйти и стереть всё на этом устройстве</button>
+      <button id="closeMenuBtn">Закрыть</button>
+    </div>
+  </dialog>
 
-        function generateRoomName() {
-            return 'biz-' + Math.random().toString(36).substring(2, 10);
-        }
+  <div id="toast" role="alert" hidden></div>
 
-        function initJitsi() {
-            roomName = APP_ID + '/' + generateRoomName();
-            
-            // Отображаем только вторую часть ID для удобства
-            const shortId = roomName.split('/')[1];
-            document.getElementById('roomIdDisplay').innerText = "ID: " + shortId;
-
-            const options = {
-                roomName: roomName,
-                width: '100%',
-                height: '100%',
-                parentNode: document.querySelector('#jaas-container'),
-                lang: 'ru',
-                configOverwrite: {
-                    startWithAudioMuted: false,
-                    startWithVideoMuted: false,
-                    prejoinPageEnabled: false,
-                    disableDeepLinking: true,
-                },
-                interfaceConfigOverwrite: {
-                    SHOW_JITSI_WATERMARK: false,
-                    SHOW_WATERMARK_FOR_GUESTS: false,
-                    TOOLBAR_BUTTONS: [
-                        'microphone', 'camera', 'closedcaptions', 'desktop', 
-                        'fullscreen', 'fodeviceselection', 'hangup', 'profile',
-                        'chat', 'settings', 'raisehand', 'videoquality', 'tileview'
-                    ],
-                    DEFAULT_LOCAL_DISPLAY_NAME: 'Вы',
-                    DEFAULT_REMOTE_DISPLAY_NAME: 'Собеседник'
-                }
-            };
-
-            // Ждем загрузки скрипта
-            if (typeof JitsiMeetExternalAPI === 'undefined') {
-                document.getElementById('statusMsg').innerText = "Ошибка загрузки SDK. Проверьте интернет.";
-                return;
-            }
-
-            try {
-                // Используем домен 8x8.vc, так как скрипт специфичный
-                api = new JitsiMeetExternalAPI("8x8.vc", options);
-
-                api.addEventListeners({
-                    videoConferenceJoined: () => {
-                        document.getElementById('statusMsg').innerText = "Звонок идет (8x8)";
-                    },
-                    videoConferenceLeft: () => {
-                        document.getElementById('statusMsg').innerText = "Звонок завершен";
-                    }
-                });
-            } catch (e) {
-                console.error(e);
-                document.getElementById('statusMsg').innerText = "Ошибка инициализации";
-            }
-        }
-
-        // Копирование ссылки
-        document.getElementById('roomIdDisplay').onclick = function() {
-            // Ссылка должна вести на конкретный App ID
-            const link = "https://8x8.vc/" + roomName;
-            navigator.clipboard.writeText(link).then(() => {
-                const original = this.innerText;
-                this.innerText = "Ссылка скопирована!";
-                setTimeout(() => this.innerText = "ID: " + roomName.split('/')[1], 2000);
-            });
-        };
-
-        function hangup() {
-            if (api) {
-                api.dispose();
-                api = null;
-                location.reload();
-            }
-        }
-
-        window.onload = initJitsi;
-    </script>
+  <script src="vendor/peerjs.min.js"></script>
+  <script src="js/config.js"></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

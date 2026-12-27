@@ -1,0 +1,93 @@
+:root {
+  --bg: #fff8ec; --card: #fff; --text: #43301f; --muted: #8b7560;
+  --accent: #f6b755; --accent-dark: #d98a1f; --danger: #d9534f; --line: #f0e0c4;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; }
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); height: 100dvh; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--line); background: var(--card); border-radius: 14px; padding: 10px 16px; }
+button:disabled { opacity: .4; cursor: default; }
+input:not([type=file]) { width: 100%; min-width: 0; padding: 11px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.primary { background: var(--accent); border-color: var(--accent-dark); font-weight: 600; }
+.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.round { width: 46px; height: 46px; padding: 0; border-radius: 50%; flex: none; font-size: 20px; display: grid; place-items: center; }
+.plain { background: transparent; border-color: transparent; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+.screen { max-width: 420px; margin: 0 auto; padding: 32px 20px; text-align: center; height: 100%; overflow: auto; }
+.screen form, .screen label, .screen details { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.screen summary { cursor: pointer; color: var(--muted); }
+
+#app { height: 100%; display: flex; flex-direction: column; max-width: 900px; margin: 0 auto; }
+header { display: flex; align-items: center; gap: 10px; padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top)); border-bottom: 1px solid var(--line); background: var(--card); }
+.who { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.who span { font-size: 13px; color: var(--muted); }
+.who span.online { color: #2e8b45; }
+main { flex: 1; min-height: 0; position: relative; }
+.tab { position: absolute; inset: 0; display: none; flex-direction: column; }
+.tab.active { display: flex; }
+#tabs { display: flex; border-top: 1px solid var(--line); background: var(--card); padding-bottom: env(safe-area-inset-bottom); }
+#tabs button { flex: 1; border: 0; border-radius: 0; background: none; display: flex; flex-direction: column; align-items: center; font-size: 22px; padding: 6px; }
+#tabs button span { font-size: 12px; color: var(--muted); }
+#tabs button.active { background: var(--bg); box-shadow: inset 0 3px var(--accent); }
+#tabs button.badge::after { content: "●"; color: var(--danger); font-size: 12px; position: absolute; margin-left: 30px; }
+
+#messages { flex: 1; overflow-y: auto; margin: 0; padding: 12px; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+#messages li { max-width: 80%; align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 8px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+#messages li.mine { align-self: flex-end; background: #ffe6bd; }
+#messages time { display: block; font-size: 11px; color: var(--muted); text-align: right; }
+#messages img, #messages video { display: block; max-width: 100%; max-height: 240px; border-radius: 10px; }
+#messages audio { max-width: 100%; }
+#emojis { display: flex; overflow-x: auto; padding: 0 8px; flex: none; }
+#emojis button { border: 0; background: none; font-size: 24px; padding: 4px 8px; }
+#chatForm { display: flex; gap: 6px; padding: 8px; align-items: center; }
+.attach { cursor: pointer; }
+.attach input, .drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+
+#stage { position: relative; flex: 1; min-height: 0; background: #2b2018; overflow: hidden; }
+#remoteVideo, #screenVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+#localVideo { position: absolute; right: 10px; top: 10px; width: 28%; max-width: 180px; border-radius: 12px; transform: scaleX(-1); }
+#localVideo:not(.on), #remoteVideo:not(.on) { visibility: hidden; }
+#stage.sharing #remoteVideo { inset: auto auto 74px 10px; width: 28%; max-width: 200px; height: auto; border-radius: 12px; z-index: 2; }
+#stageHint { position: absolute; top: 45%; width: 100%; text-align: center; color: #f7e9d2; margin: 0; padding: 0 16px; }
+#callControls { position: absolute; bottom: 12px; left: 0; right: 0; display: flex; justify-content: center; gap: 10px; z-index: 3; }
+#callControls .off { background: #777; }
+/* Во время звонка на других вкладках видео остаётся маленьким окошком */
+#tab-video.mini { display: flex; inset: 6px 8px auto auto; width: 150px; height: 112px; z-index: 5; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 20px #0005; cursor: pointer; }
+#tab-video.mini :is(#callControls, #localVideo, #stageHint) { display: none; }
+#tab-video.mini #stage.sharing #remoteVideo { display: none; }
+
+#gameMenu { display: flex; gap: 8px; overflow-x: auto; padding: 10px; flex: none; }
+#gameMenu button { white-space: nowrap; }
+#gameMenu button.active { background: var(--accent); }
+#gameArea { flex: 1; overflow: auto; padding: 0 12px 16px; text-align: center; }
+.turn { font-weight: 600; min-height: 24px; }
+.board { display: grid; gap: 6px; margin: 10px auto; }
+.board button { aspect-ratio: 1; padding: 0; font-size: clamp(20px, 8vw, 40px); min-width: 0; }
+.ttt { grid-template-columns: repeat(3, 1fr); max-width: 320px; }
+.four { grid-template-columns: repeat(7, 1fr); max-width: 460px; gap: 4px; }
+.four button { border-radius: 50%; font-size: clamp(18px, 7vw, 38px); }
+.memory { grid-template-columns: repeat(4, 1fr); max-width: 360px; }
+.board button.win { background: #bfe8b5; }
+canvas { width: 100%; max-width: 600px; aspect-ratio: 4 / 3; background: #fff; border: 1px solid var(--line); border-radius: 14px; touch-action: none; }
+.palette button { width: 36px; height: 36px; border-radius: 50%; padding: 0; }
+.palette button.active { outline: 3px solid var(--text); }
+.c0 { background: #43301f; } .c1 { background: #d9534f; } .c2 { background: #f6b755; }
+.c3 { background: #2e8b45; } .c4 { background: #3b7dd8; } .c5 { background: #a259c4; } .c6 { background: #fff; }
+
+.drop { margin: 12px; padding: 24px; border: 2px dashed var(--accent-dark); border-radius: 18px; text-align: center; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.drop.over { background: #ffe6bd; }
+#fileList { list-style: none; margin: 0; padding: 0 12px 12px; overflow-y: auto; flex: 1; }
+#fileList li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; overflow-wrap: anywhere; }
+a.file { color: var(--text); font-weight: 600; }
+progress { width: 100%; accent-color: var(--accent-dark); }
+
+dialog { border: 1px solid var(--line); border-radius: 20px; padding: 20px; width: min(420px, 92vw); background: var(--bg); color: var(--text); text-align: center; }
+dialog::backdrop { background: #0007; }
+dialog input { margin-bottom: 8px; }
+#inviteBox { margin-bottom: 16px; }
+#toast { position: fixed; left: 50%; top: 70px; pointer-events: none; transform: translateX(-50%); background: var(--text); color: #fff; padding: 10px 16px; border-radius: 14px; width: max-content; max-width: 92vw; z-index: 20; }
+/* Под маленькое окно звонка освобождаем место, чтобы оно не закрывало кнопки */
+main:has(> #tab-video.mini) > .tab.active { padding-top: 124px; }
