@@ -38,4 +38,4 @@
 python3 -m http.server 8000
 ```
 
-Библиотека [PeerJS](https://peerjs.com) (MIT) лежит в `vendor/`.
+Библиотека [PeerJS](https://peerjs.com) (MIT) лежит в `lib/`.
