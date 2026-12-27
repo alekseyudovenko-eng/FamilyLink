@@ -94,3 +94,4 @@ main:has(> #tab-video.mini) > .tab.active { padding-top: 124px; }
 #status { cursor: pointer; }
 #checkResult { list-style: none; padding: 0; text-align: left; overflow-wrap: anywhere; }
 #checkResult li { padding: 3px 0; }
+#install ol { text-align: left; padding-left: 22px; }
