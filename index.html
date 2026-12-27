@@ -9,7 +9,8 @@
   <title>Крумпет</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-180.png">
+  <meta name="apple-mobile-web-app-title" content="Крумпет">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -32,6 +33,7 @@
         <button type="button" id="joinBtn">Войти по ссылке</button>
       </details>
     </form>
+    <p><button type="button" data-install>📲 Установить на телефон</button></p>
   </section>
 
   <div id="app" hidden>
@@ -111,7 +113,8 @@
       <input id="inviteLink" readonly>
       <button class="primary" id="shareInviteBtn">Поделиться приглашением</button>
     </div>
-    <p><button id="checkBtn">📶 Проверить связь</button></p>
+    <p><button id="checkBtn">📶 Проверить связь</button>
+      <button data-install>📲 Установить на телефон</button></p>
     <div class="row">
       <button id="resetBtn" class="danger">Выйти и стереть всё на этом устройстве</button>
       <button id="closeMenuBtn">Закрыть</button>
@@ -127,6 +130,26 @@
       <button id="copyCheckBtn">Скопировать отчёт</button>
       <button id="closeCheckBtn">Закрыть</button>
     </div>
+  </dialog>
+
+  <dialog id="install">
+    <h2>Установить на телефон</h2>
+    <ol id="iosSteps">
+      <li>Открой этот сайт в <b>Safari</b>.</li>
+      <li>Нажми «Поделиться» (квадрат со стрелкой).</li>
+      <li>Выбери «На экран „Домой“» и нажми «Добавить».</li>
+      <li>Открой Крумпет с новой иконки и вставь ссылку в поле «У меня уже есть приглашение».</li>
+    </ol>
+    <ol id="otherSteps">
+      <li>Открой этот сайт в <b>Chrome</b> (не внутри мессенджера).</li>
+      <li>Нажми меню ⋮ в углу.</li>
+      <li>Выбери «Установить приложение» или «Добавить на главный экран».</li>
+    </ol>
+    <div id="moveBox">
+      <p>Комната уже есть в Safari, а в новое приложение она сама не перейдёт. Скопируй <b>свою</b> ссылку для переноса и вставь её там. Никому её не отправляй. Переписка не переносится.</p>
+      <button class="primary" id="copyMoveBtn">Скопировать мою ссылку</button>
+    </div>
+    <p><button id="closeInstallBtn">Закрыть</button></p>
   </dialog>
 
   <div id="toast" role="alert" hidden></div>

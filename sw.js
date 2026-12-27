@@ -1,6 +1,12 @@
 // Сначала сеть (чтобы обновления приходили сразу), кэш — запасной вариант без интернета.
 const CACHE = 'krumpet-v1';
-self.addEventListener('install', () => self.skipWaiting());
+// Всё приложение скачивается сразу при первом открытии
+const FILES = ['./', 'css/style.css', 'lib/peerjs.min.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
+  ...['app', 'call', 'chat', 'check', 'config', 'files', 'games', 'install', 'net', 'store', 'util'].map((n) => `js/${n}.js`)];
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)));
+});
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
