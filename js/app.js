@@ -9,40 +9,32 @@ import { createCheck } from './check.js';
 import { initInstall } from './install.js';
 
 const KEY = 'krumpet';
+// Два устройства, два фиксированных имени — никаких форм, кодов и ссылок при обычном открытии.
+// Секрет приходит ровно один раз, в личной ссылке на установку, и остаётся только в этом устройстве.
+const IDENTITIES = {
+  dad: { me: 'Папа', partner: 'Катя', call: '📞 Вызов Кате' },
+  daughter: { me: 'Катя', partner: 'Папа', call: '📞 Позвонить папе' },
+};
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
-// Код комнаты — единственное, что нужно ввести одинаково на обоих устройствах. Регистр, пробелы
-// и дефисы роли не играют, чтобы не было мучительных расхождений «у меня не то же самое».
-const normalizeCode = (s) => s.trim().toUpperCase().replace(/[\s-]+/g, '');
 
-function newCode() {
-  const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // без 0/O/1/I/L, чтобы не путать на слух и на глаз
-  const bytes = crypto.getRandomValues(new Uint8Array(12));
-  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('').match(/.{1,4}/g).join('-');
+function claimFromLink() {
+  const q = new URLSearchParams(location.search);
+  const who = q.get('me');
+  const secret = location.hash.match(/#s=([^&]+)/)?.[1];
+  if (!who || !IDENTITIES[who] || !secret) return null;
+  return { who, secret: decodeURIComponent(secret) };
 }
 
-function setup(existing) {
+function notConfigured() {
   $('setup').hidden = false;
-  $('nameInput').value = existing?.name ?? '';
-  $('codeInput').value = existing?.code ?? newCode();
-  $('setupForm').onsubmit = (e) => {
-    e.preventDefault();
-    const name = $('nameInput').value.trim();
-    if (!name) return $('nameInput').reportValidity();
-    const code = $('codeInput').value;
-    const secret = normalizeCode(code);
-    if (!secret) return $('codeInput').reportValidity();
-    (async () => {
-      if (existing && existing.secret !== secret) await Promise.all([store.clear('messages'), store.clear('files')]);
-      localStorage.setItem(KEY, JSON.stringify({ name, secret, code }));
-      location.reload();
-    })();
-  };
+  initInstall();
 }
 
 async function main(me) {
+  const id = IDENTITIES[me.who];
   $('app').hidden = false;
-  let partner = localStorage.getItem(KEY + '-partner') || 'Крумпет';
-  $('partnerName').textContent = partner;
+  $('partnerName').textContent = id.partner;
+  $('callBtn').textContent = id.call;
 
   let tab = 'chat';
   const inCall = () => document.body.classList.contains('in-call');
@@ -65,7 +57,7 @@ async function main(me) {
 
   function notify(where, text) {
     if (tab !== where) $('tabs').querySelector(`[data-tab="${where}"]`).classList.add('badge');
-    if (text && tab !== where) toast(`${partner}: ${text.slice(0, 80)}`);
+    if (text && tab !== where) toast(`${id.partner}: ${text.slice(0, 80)}`);
     if (document.hidden) document.title = '🔔 Крумпет';
   }
   document.addEventListener('visibilitychange', () => !document.hidden && (document.title = 'Крумпет'));
@@ -76,18 +68,14 @@ async function main(me) {
     busy: 'Крумпет открыт в другом окне. Закрой лишнее.',
   };
   const net = await createNet({
-    ...me,
+    secret: me.secret,
+    name: id.me,
     on: {
       status(s) {
         $('status').textContent = statusText[s];
         $('status').className = s;
       },
-      connect(name) {
-        partner = name || partner;
-        localStorage.setItem(KEY + '-partner', partner);
-        $('partnerName').textContent = partner;
-        for (const part of [chat, files, call, games]) part.connected();
-      },
+      connect() { for (const part of [chat, files, call, games]) part.connected(); },
       disconnect() { for (const part of [files, call, games]) part.disconnected(); },
       message(msg) { for (const part of [chat, files, call, games]) part.message(msg); },
       binary: (buf) => files.binary(buf),
@@ -97,44 +85,43 @@ async function main(me) {
 
   files = createFiles(net, (file, view) => chat.file(file, view));
   chat = createChat(net, files, notify);
-  call = createCall(net, { showVideo: () => showTab('video'), getName: () => partner });
+  call = createCall(net, { showVideo: () => showTab('video'), getName: () => id.partner });
   games = createGames(net, notify);
   games.render();
   createCheck(net);
-  initInstall(me.code);
+  initInstall();
   await chat.load();
   for (const f of (await store.all('files')).sort((a, b) => a.at - b.at)) files.show(f);
   net.start(); // соединяемся, когда история уже на экране
 
-  for (const id of ['fileInput', 'chatFile']) {
-    $(id).onchange = (e) => { files.add(e.target.files); e.target.value = ''; };
+  for (const fid of ['fileInput', 'chatFile']) {
+    $(fid).onchange = (e) => { files.add(e.target.files); e.target.value = ''; };
   }
   const zone = $('dropZone');
   zone.ondragover = (e) => { e.preventDefault(); zone.classList.add('over'); };
   zone.ondragleave = () => zone.classList.remove('over');
   zone.ondrop = (e) => { e.preventDefault(); zone.classList.remove('over'); files.add(e.dataTransfer.files); };
 
-  $('inviteLink').value = me.code;
   $('menuBtn').onclick = () => $('menu').showModal();
   $('closeMenuBtn').onclick = () => $('menu').close();
-  $('shareInviteBtn').onclick = async () => {
-    try {
-      if (navigator.share) await navigator.share({ title: 'Крумпет', text: `Код нашей комнаты в Крумпете: ${me.code}` });
-      else { await navigator.clipboard.writeText(me.code); toast('Код скопирован'); }
-    } catch { $('inviteLink').select(); }
-  };
   $('resetBtn').onclick = async () => {
-    if (!confirm('Стереть комнату, переписку и файлы на этом устройстве?')) return;
+    if (!confirm('Стереть переписку и файлы на этом устройстве? Чтобы снова всё заработало, понадобится новая личная ссылка.')) return;
     await Promise.all([store.clear('messages'), store.clear('files')]);
     localStorage.removeItem(KEY);
-    localStorage.removeItem(KEY + '-partner');
     location.reload();
   };
-  if (!localStorage.getItem(KEY + '-partner')) $('menu').showModal();
 }
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 const me = read();
-if (!me) { setup(); initInstall(); }
-else main(me);
+const fromLink = claimFromLink();
+if (fromLink) {
+  localStorage.setItem(KEY, JSON.stringify(fromLink));
+  history.replaceState(null, '', location.pathname);
+  location.reload();
+} else if (!me || !IDENTITIES[me.who]) {
+  notConfigured();
+} else {
+  main(me);
+}

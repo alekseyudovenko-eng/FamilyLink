@@ -11,14 +11,8 @@ addEventListener('appinstalled', () => { prompt = null; toast('Крумпет у
 const buttons = () => document.querySelectorAll('[data-install]');
 function hide() { for (const b of buttons()) b.hidden = true; }
 
-// code — код уже созданной комнаты, чтобы перенести её в установленное приложение на iPhone
-export function initInstall(code) {
+export function initInstall() {
   if (standalone) return hide();
-  $('moveBox').hidden = !(ios && code);
-  $('copyMoveBtn').onclick = async () => {
-    try { await navigator.clipboard.writeText(code); toast('Скопировано. Вставь это в установленном приложении.'); }
-    catch { toast('Не получилось скопировать'); }
-  };
   $('closeInstallBtn').onclick = () => $('install').close();
   for (const button of buttons()) {
     button.onclick = async () => {

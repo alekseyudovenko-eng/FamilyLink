@@ -20,18 +20,8 @@
     <h1>Крумпет</h1>
     <p>Уютное место для двоих: видеосвязь, чат, игры и файлы.</p>
 
-    <form id="setupForm">
-      <label>Как тебя зовут?
-        <input id="nameInput" required maxlength="30" autocomplete="off" placeholder="Имя">
-      </label>
-      <label>Код вашей комнаты
-        <input id="codeInput" required maxlength="60" autocomplete="off" spellcheck="false" placeholder="Код">
-      </label>
-      <p class="hint">Мы придумали код сами — можно оставить как есть. Введите потом тот же код
-        на другом устройстве, и вы окажетесь в одной комнате. Код — как пароль от неё,
-        не показывайте его никому, кроме того, с кем будете общаться.</p>
-      <button class="primary" id="setupBtn">Войти</button>
-    </form>
+    <p class="hint">Это устройство ещё не настроено. Откройте на нём личную ссылку —
+      после этого здесь останется только одна кнопка для звонка, без кодов и форм.</p>
     <p><button type="button" data-install>📲 Установить на телефон</button></p>
   </section>
 
@@ -42,7 +32,7 @@
         <strong id="partnerName">Крумпет</strong>
         <span id="status" role="status" title="Проверить связь">Подключаемся…</span>
       </div>
-      <button id="callBtn" class="round" title="Позвонить" aria-label="Позвонить" disabled>📞</button>
+      <button id="callBtn" class="primary" disabled>📞</button>
       <button id="menuBtn" class="round plain" title="Настройки" aria-label="Настройки">⚙️</button>
     </header>
 
@@ -109,12 +99,6 @@
 
   <dialog id="menu">
     <h2>Настройки</h2>
-    <div id="inviteBox">
-      <p>Код вашей комнаты. Назовите или отправьте его только тому, с кем будете общаться:
-        кто его введёт, сможет войти в комнату.</p>
-      <input id="inviteLink" readonly>
-      <button class="primary" id="shareInviteBtn">Поделиться кодом</button>
-    </div>
     <p><button id="checkBtn">📶 Проверить связь</button>
       <button data-install>📲 Установить на телефон</button></p>
     <div class="row">
@@ -140,18 +124,13 @@
       <li>Открой этот сайт в <b>Safari</b>.</li>
       <li>Нажми «Поделиться» (квадрат со стрелкой).</li>
       <li>Выбери «На экран „Домой“» и нажми «Добавить».</li>
-      <li>Открой Крумпет с новой иконки и введи тот же код комнаты (кнопка ниже его скопирует).</li>
+      <li>Открой Крумпет с новой иконки. Если он не настроится сам — понадобится новая личная ссылка для установленного приложения (её можно попросить у того, кто настраивал Крумпет).</li>
     </ol>
     <ol id="otherSteps">
       <li>Открой этот сайт в <b>Chrome</b> (не внутри мессенджера).</li>
       <li>Нажми меню ⋮ в углу.</li>
       <li>Выбери «Установить приложение» или «Добавить на главный экран».</li>
     </ol>
-    <div id="moveBox">
-      <p>Комната уже есть в Safari, а в новое приложение она сама не перейдёт. Скопируй код и впиши его
-        в установленном приложении. Переписка не переносится.</p>
-      <button class="primary" id="copyMoveBtn">Скопировать код</button>
-    </div>
     <p><button id="closeInstallBtn">Закрыть</button></p>
   </dialog>
 
