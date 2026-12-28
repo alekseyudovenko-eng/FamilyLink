@@ -10,40 +10,32 @@ import { initInstall } from './install.js';
 
 const KEY = 'krumpet';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
-// Приглашение лежит после # в ссылке, эта часть не уходит на сервер
-const inviteFrom = (text) => text.match(/#invite=([A-Za-z0-9_-]{22,64})/)?.[1];
-const roleFrom = (text) => (text.includes('&role=a') ? 'a' : 'b');
+// Код комнаты — единственное, что нужно ввести одинаково на обоих устройствах. Регистр, пробелы
+// и дефисы роли не играют, чтобы не было мучительных расхождений «у меня не то же самое».
+const normalizeCode = (s) => s.trim().toUpperCase().replace(/[\s-]+/g, '');
 
-function newSecret() {
-  const bytes = crypto.getRandomValues(new Uint8Array(24));
-  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_');
+function newCode() {
+  const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // без 0/O/1/I/L, чтобы не путать на слух и на глаз
+  const bytes = crypto.getRandomValues(new Uint8Array(12));
+  return Array.from(bytes, (b) => alphabet[b % alphabet.length]).join('').match(/.{1,4}/g).join('-');
 }
 
 function setup(existing) {
-  const invite = inviteFrom(location.hash);
   $('setup').hidden = false;
   $('nameInput').value = existing?.name ?? '';
-  if (invite) {
-    $('setupBtn').textContent = 'Войти в комнату';
-    $('joinBox').hidden = true;
-  }
-  const save = async (secret, role) => {
-    const name = $('nameInput').value.trim();
-    if (!name) return $('nameInput').reportValidity();
-    if (existing && existing.secret !== secret) await Promise.all([store.clear('messages'), store.clear('files')]);
-    localStorage.setItem(KEY, JSON.stringify({ name, secret, role }));
-    history.replaceState(null, '', location.pathname);
-    location.reload();
-  };
+  $('codeInput').value = existing?.code ?? newCode();
   $('setupForm').onsubmit = (e) => {
     e.preventDefault();
-    if (invite) save(invite, roleFrom(location.hash));
-    else save(newSecret(), 'a');
-  };
-  $('joinBtn').onclick = () => {
-    const secret = inviteFrom($('linkInput').value);
-    if (secret) save(secret, roleFrom($('linkInput').value));
-    else toast('Это не похоже на приглашение');
+    const name = $('nameInput').value.trim();
+    if (!name) return $('nameInput').reportValidity();
+    const code = $('codeInput').value;
+    const secret = normalizeCode(code);
+    if (!secret) return $('codeInput').reportValidity();
+    (async () => {
+      if (existing && existing.secret !== secret) await Promise.all([store.clear('messages'), store.clear('files')]);
+      localStorage.setItem(KEY, JSON.stringify({ name, secret, code }));
+      location.reload();
+    })();
   };
 }
 
@@ -109,7 +101,7 @@ async function main(me) {
   games = createGames(net, notify);
   games.render();
   createCheck(net);
-  initInstall(`${location.origin}${location.pathname}#invite=${me.secret}&role=${me.role}`);
+  initInstall(me.code);
   await chat.load();
   for (const f of (await store.all('files')).sort((a, b) => a.at - b.at)) files.show(f);
   net.start(); // соединяемся, когда история уже на экране
@@ -122,15 +114,13 @@ async function main(me) {
   zone.ondragleave = () => zone.classList.remove('over');
   zone.ondrop = (e) => { e.preventDefault(); zone.classList.remove('over'); files.add(e.dataTransfer.files); };
 
-  const link = `${location.origin}${location.pathname}#invite=${me.secret}`;
-  $('inviteLink').value = link;
-  $('inviteBox').hidden = me.role !== 'a';
+  $('inviteLink').value = me.code;
   $('menuBtn').onclick = () => $('menu').showModal();
   $('closeMenuBtn').onclick = () => $('menu').close();
   $('shareInviteBtn').onclick = async () => {
     try {
-      if (navigator.share) await navigator.share({ title: 'Крумпет', text: 'Приходи в наш Крумпет!', url: link });
-      else { await navigator.clipboard.writeText(link); toast('Ссылка скопирована'); }
+      if (navigator.share) await navigator.share({ title: 'Крумпет', text: `Код нашей комнаты в Крумпете: ${me.code}` });
+      else { await navigator.clipboard.writeText(me.code); toast('Код скопирован'); }
     } catch { $('inviteLink').select(); }
   };
   $('resetBtn').onclick = async () => {
@@ -140,14 +130,11 @@ async function main(me) {
     localStorage.removeItem(KEY + '-partner');
     location.reload();
   };
-  if (me.role === 'a' && !localStorage.getItem(KEY + '-partner')) $('menu').showModal();
+  if (!localStorage.getItem(KEY + '-partner')) $('menu').showModal();
 }
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 const me = read();
-const invite = inviteFrom(location.hash);
-// Открыли новое приглашение поверх старой комнаты — спросим имя заново
-if (!me || (invite && invite !== me.secret)) { setup(me); initInstall(); }
+if (!me) { setup(); initInstall(); }
 else main(me);
-addEventListener('hashchange', () => location.reload());

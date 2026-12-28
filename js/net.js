@@ -1,5 +1,7 @@
 // Соединение двух устройств напрямую (WebRTC через PeerJS).
-// Роль "a" — создатель комнаты, роль "b" — приглашённый. "b" звонит, "a" слушает.
+// Роль "a"/"b" больше не выбирается по ссылке — оба устройства пробуют занять место "a",
+// кто успел первым, тот его и получает, второй автоматически становится "b" и набирает его.
+// Это просто способ разрешить, кто кого слушает; для самого приложения оба устройства равны.
 import { uid } from './util.js';
 
 const enc = new TextEncoder();
@@ -10,17 +12,22 @@ async function hmac(secret, text) {
   return hex(await crypto.subtle.sign('HMAC', key, enc.encode(text)));
 }
 
-export async function createNet({ secret, role, name, on }) {
+export async function createNet({ secret, name, on }) {
   const room = hex(await crypto.subtle.digest('SHA-256', enc.encode('krumpet-room:' + secret))).slice(0, 32);
-  const myId = `krumpet-${room}-${role}`;
-  const otherRole = role === 'a' ? 'b' : 'a';
-  const otherId = `krumpet-${room}-${otherRole}`;
+  const idOf = (r) => `krumpet-${room}-${r}`;
 
   let peer, conn = null, ready = false, lastSeen = 0, retryTimer, dialing = null;
+  let role = null, otherRole = null, otherId = null; // известны только после того, как своё место занято
 
-  function start() {
-    peer = new Peer(myId, window.KRUMPET_CONFIG.peer);
-    peer.on('open', () => { if (!ready) on.status('waiting'); dial(); });
+  function start(wanted = 'a') {
+    peer = new Peer(idOf(wanted), window.KRUMPET_CONFIG.peer);
+    peer.on('open', () => {
+      role = wanted;
+      otherRole = role === 'a' ? 'b' : 'a';
+      otherId = idOf(otherRole);
+      if (!ready) on.status('waiting');
+      dial();
+    });
     peer.on('connection', (c) => (role === 'a' && c.peer === otherId ? setup(c) : c.close()));
     peer.on('call', (call) => {
       // Принимаем видео только от проверенного собеседника
@@ -29,10 +36,17 @@ export async function createNet({ secret, role, name, on }) {
     });
     peer.on('disconnected', () => setTimeout(() => !peer.destroyed && peer.disconnected && peer.reconnect(), 2000));
     peer.on('error', (err) => {
+      if (err.type === 'unavailable-id' && !role) {
+        // Место "a" уже занято вторым устройством — становимся "b"; если занято и оно, третьего места нет
+        peer.destroy();
+        if (wanted === 'a') return start('b');
+        on.status('busy');
+        retryTimer = setTimeout(() => start('a'), 8000);
+        return;
+      }
       if (err.type === 'peer-unavailable') { dialing = null; return retry(); }
-      if (err.type === 'unavailable-id') on.status('busy');
-      else if (!ready) on.status('offline'); // прямая связь может работать и без сервера поиска
-      if (peer.destroyed) { clearTimeout(retryTimer); retryTimer = setTimeout(start, 4000); }
+      if (!ready) on.status('offline'); // прямая связь может работать и без сервера поиска
+      if (peer.destroyed) { clearTimeout(retryTimer); retryTimer = setTimeout(() => start(role || wanted), 4000); }
       else retry();
     });
   }
@@ -122,7 +136,7 @@ export async function createNet({ secret, role, name, on }) {
   }
 
   return {
-    role,
+    get role() { return role; },
     start,
     send,
     sendBinary(buf) {
