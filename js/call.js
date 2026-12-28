@@ -262,6 +262,8 @@ export function createCall(net, { showVideo, getName }) {
   };
 
   return {
+    // Для диагностики: RTCPeerConnection активного звонка, чтобы посмотреть, реально ли идут пакеты
+    activePC: () => (state === 'active' ? camera?.peerConnection ?? null : null),
     message(msg) {
       if (msg.t === 'call-invite') {
         if (state === 'restoring') reset(); // собеседник начал звонить заново

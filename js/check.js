@@ -54,7 +54,27 @@ async function route(connection) {
   return (relay ? 'через сервер-посредник' : 'напрямую') + (ping ? `, задержка ${Math.round(ping * 1000)} мс` : '');
 }
 
-export function createCheck(net) {
+// Сколько пакетов звука и видео реально прошло за секунду — отдельно отправка и приём.
+// Это отличает «у меня не работает микрофон» (нет отправки) от «её звук не доходит по сети» (нет приёма).
+async function mediaRate(pc) {
+  const before = await pc.getStats();
+  await new Promise((r) => setTimeout(r, 1000));
+  const after = await pc.getStats();
+  const delta = (id, field) => {
+    const a = before.get(id)?.[field], b = after.get(id)?.[field];
+    return typeof a === 'number' && typeof b === 'number' ? Math.max(0, b - a) : 0;
+  };
+  const rate = { in: { audio: 0, video: 0 }, out: { audio: 0, video: 0 } };
+  for (const s of after.values()) {
+    const kind = s.kind ?? s.mediaType;
+    if (kind !== 'audio' && kind !== 'video') continue;
+    if (s.type === 'inbound-rtp') rate.in[kind] = delta(s.id, 'packetsReceived');
+    else if (s.type === 'outbound-rtp') rate.out[kind] = delta(s.id, 'packetsSent');
+  }
+  return rate;
+}
+
+export function createCheck(net, call) {
   let running = false;
 
   async function run() {
@@ -90,7 +110,20 @@ export function createCheck(net) {
       const setPartner = line('Связь с собеседником');
       setPartner(net.ready, net.ready ? await route(net.connection).catch(() => '') : 'сейчас не в сети');
 
+      const pc = call?.activePC();
+      let mediaOk = true;
+      if (pc) {
+        const setMedia = line('Звук и видео прямо сейчас (идёт звонок)');
+        try {
+          const { in: inn, out } = await mediaRate(pc);
+          mediaOk = inn.audio > 0;
+          setMedia(mediaOk,
+            `я отправляю: звук ${out.audio}/с, видео ${out.video}/с · от собеседника получаю: звук ${inn.audio}/с, видео ${inn.video}/с`);
+        } catch { setMedia(false, 'не удалось измерить'); }
+      }
+
       $('checkVerdict').textContent =
+        pc && !mediaOk ? 'Видео от собеседника идёт, а звук — нет: похоже, эта сеть глушит именно голосовой трафик (так бывает при блокировках). Попробуйте другую сеть на той стороне, где нет звука.' :
         !siteOk ? 'Сайт недоступен: проверьте интернет. Возможно, эта сеть его не пропускает.'
         : !serverOk ? 'Не отвечает сервер поиска, поэтому устройства не найдут друг друга. Попробуйте другую сеть (Wi-Fi или мобильную).'
         : net.ready ? 'Всё в порядке, вы на связи.'

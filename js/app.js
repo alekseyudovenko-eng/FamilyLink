@@ -89,7 +89,7 @@ async function main(me) {
   call = createCall(net, { showVideo: () => showTab('video'), getName: () => id.partner });
   games = createGames(net, notify);
   games.render();
-  createCheck(net);
+  createCheck(net, call);
   initInstall();
   await chat.load();
   for (const f of (await store.all('files')).sort((a, b) => a.at - b.at)) files.show(f);
