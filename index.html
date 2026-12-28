@@ -22,7 +22,7 @@
 
     <p class="hint">Это устройство ещё не настроено. Откройте на нём личную ссылку —
       после этого здесь останется только одна кнопка для звонка, без кодов и форм.</p>
-    <p><button type="button" data-install>📲 Установить на телефон</button></p>
+    <p><button type="button" data-install><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /> <path d="M12 18h.01" /></svg> Установить на телефон</button></p>
   </section>
 
   <div id="app" hidden>
@@ -32,8 +32,8 @@
         <strong id="partnerName">Крумпет</strong>
         <span id="status" role="status" title="Проверить связь">Подключаемся…</span>
       </div>
-      <button id="callBtn" class="primary" disabled>📞</button>
-      <button id="menuBtn" class="round plain" title="Настройки" aria-label="Настройки">⚙️</button>
+      <button id="callBtn" class="primary" disabled></button>
+      <button id="menuBtn" class="round plain" title="Настройки" aria-label="Настройки"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></svg></button>
     </header>
 
     <main>
@@ -41,10 +41,10 @@
         <ol id="messages" aria-live="polite"></ol>
         <div id="emojis"></div>
         <form id="chatForm">
-          <label class="round plain attach" title="Отправить файл">📎<input type="file" id="chatFile" multiple></label>
+          <label class="round plain attach" title="Отправить файл"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" /></svg><input type="file" id="chatFile" multiple></label>
           <input id="chatInput" maxlength="4000" autocomplete="off" placeholder="Напиши что-нибудь…">
           <button type="button" class="pill" id="buddyBtn" title="Спросить Крумпета (это компьютерная программа)" aria-label="Спросить Крумпета" hidden>🧇 Крумпет</button>
-          <button class="round primary" aria-label="Отправить">➤</button>
+          <button class="round primary" aria-label="Отправить"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" /> <path d="M20.7 3.3 9.34 14.66" /></svg></button>
         </form>
       </section>
 
@@ -55,13 +55,13 @@
           <video id="localVideo" autoplay playsinline muted></video>
           <p id="stageHint">Нажми 📞, чтобы позвонить</p>
           <div id="callControls">
-            <button class="round primary" id="unmuteBtn" title="Включить звук" aria-label="Включить звук" hidden>🔈</button>
-            <button class="round" id="micBtn" title="Микрофон" aria-label="Микрофон" hidden>🎤</button>
-            <button class="round" id="camBtn" title="Камера" aria-label="Камера" hidden>📷</button>
-            <button class="round" id="flipBtn" title="Передняя или задняя камера" aria-label="Передняя или задняя камера" hidden>🔄</button>
-            <button class="round" id="shareBtn" title="Показать экран" aria-label="Показать экран" disabled>🖥️</button>
-            <button class="round" id="fullBtn" title="На весь экран" aria-label="На весь экран">⛶</button>
-            <button class="round danger" id="hangupBtn" title="Завершить" aria-label="Завершить звонок" hidden>✖</button>
+            <button class="round primary" id="unmuteBtn" title="Включить звук" aria-label="Включить звук" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></svg></button>
+            <button class="round" id="micBtn" title="Микрофон" aria-label="Микрофон" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19v3" /> <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <rect x="9" y="2" width="6" height="13" rx="3" /></svg></button>
+            <button class="round" id="camBtn" title="Камера" aria-label="Камера" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /> <rect x="2" y="6" width="14" height="12" rx="2" /></svg></button>
+            <button class="round" id="flipBtn" title="Передняя или задняя камера" aria-label="Передняя или задняя камера" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /> <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /> <path d="M8 16H3v5" /></svg></button>
+            <button class="round" id="shareBtn" title="Показать экран" aria-label="Показать экран" disabled><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2" /> <line x1="8" x2="16" y1="21" y2="21" /> <line x1="12" x2="12" y1="17" y2="21" /></svg></button>
+            <button class="round" id="fullBtn" title="На весь экран" aria-label="На весь экран"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3" /> <path d="M21 8V5a2 2 0 0 0-2-2h-3" /> <path d="M3 16v3a2 2 0 0 0 2 2h3" /> <path d="M16 21h3a2 2 0 0 0 2-2v-3" /></svg></button>
+            <button class="round danger" id="hangupBtn" title="Завершить" aria-label="Завершить звонок" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></svg></button>
           </div>
         </div>
       </section>
@@ -73,7 +73,7 @@
 
       <section id="tab-files" class="tab">
         <label class="drop" id="dropZone">
-          <span>📂 Выбери файлы или перетащи сюда</span>
+          <span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></svg> Выбери файлы или перетащи сюда</span>
           <small>до 200 МБ каждый</small>
           <input type="file" id="fileInput" multiple>
         </label>
@@ -82,10 +82,10 @@
     </main>
 
     <nav id="tabs">
-      <button data-tab="chat" class="active">💬<span>Чат</span></button>
-      <button data-tab="video">🎥<span>Видео</span></button>
-      <button data-tab="games">🎲<span>Игры</span></button>
-      <button data-tab="files">📁<span>Файлы</span></button>
+      <button data-tab="chat" class="active"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg><span>Чат</span></button>
+      <button data-tab="video"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /> <rect x="2" y="6" width="14" height="12" rx="2" /></svg><span>Видео</span></button>
+      <button data-tab="games"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="12" height="12" x="2" y="10" rx="2" ry="2" /> <path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6" /> <path d="M6 18h.01" /> <path d="M10 14h.01" /> <path d="M15 6h.01" /> <path d="M18 9h.01" /></svg><span>Игры</span></button>
+      <button data-tab="files"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></svg><span>Файлы</span></button>
     </nav>
   </div>
 
@@ -99,8 +99,8 @@
 
   <dialog id="menu">
     <h2>Настройки</h2>
-    <p><button id="checkBtn">📶 Проверить связь</button>
-      <button data-install>📲 Установить на телефон</button></p>
+    <p><button id="checkBtn"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01" /> <path d="M2 8.82a15 15 0 0 1 20 0" /> <path d="M5 12.859a10 10 0 0 1 14 0" /> <path d="M8.5 16.429a5 5 0 0 1 7 0" /></svg> Проверить связь</button>
+      <button data-install><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /> <path d="M12 18h.01" /></svg> Установить на телефон</button></p>
     <div class="row">
       <button id="resetBtn" class="danger">Выйти и стереть всё на этом устройстве</button>
       <button id="closeMenuBtn">Закрыть</button>

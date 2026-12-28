@@ -1,21 +1,39 @@
 :root {
-  --bg: #fff8ec; --card: #fff; --text: #43301f; --muted: #8b7560;
-  --accent: #f6b755; --accent-dark: #d98a1f; --danger: #d9534f; --line: #f0e0c4;
+  /* Quiet Luxury / Precision Minimalism — теплый алебастровый свет по умолчанию */
+  --bg: #f9f9f8; --card: #ffffff; --text: #1c1b19; --muted: #8a8f98;
+  --accent: #b8935e; --accent-dark: #8f6f42; --danger: #c65b56; --line: rgba(28, 27, 25, .08);
+  --r-card: 16px; --r-panel: 12px; --r-pill: 9999px; --r-btn: 10px;
+  --glass-bg: rgba(255, 255, 255, .72); --glass-blur: 16px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* ночной кокпит: графит вместо чистого чёрного */
+    --bg: #0b0c0e; --card: #121417; --text: #f3f4f6; --muted: #8a8f98;
+    --accent: #d4c5a9; --accent-dark: #b8a383; --danger: #e2605c; --line: rgba(255, 255, 255, .08);
+    --glass-bg: rgba(18, 20, 23, .6);
+    color-scheme: dark;
+  }
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
-body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); height: 100dvh; }
+body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, "Segoe UI", sans-serif;
+  background: var(--bg); color: var(--text); height: 100dvh; -webkit-font-smoothing: antialiased; }
+h1, h2, strong, .who strong { letter-spacing: -0.02em; }
+.icon { width: 1.15em; height: 1.15em; display: inline-block; vertical-align: -0.2em; flex: none; }
 button, input { font: inherit; color: inherit; }
-button { cursor: pointer; border: 1px solid var(--line); background: var(--card); border-radius: 14px; padding: 10px 16px; }
+button { cursor: pointer; border: 1px solid var(--line); background: var(--card); border-radius: var(--r-btn); padding: 10px 16px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform .12s, background .15s, border-color .15s; }
+button:active:not(:disabled) { transform: scale(.95); }
 button:disabled { opacity: .4; cursor: default; }
-input:not([type=file]) { width: 100%; min-width: 0; padding: 11px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
-.primary { background: var(--accent); border-color: var(--accent-dark); font-weight: 600; }
+input:not([type=file]) { width: 100%; min-width: 0; padding: 11px 14px; border: 1px solid var(--line); border-radius: var(--r-btn); background: var(--card); }
+.primary { background: var(--accent); border-color: var(--accent-dark); color: #1c1b19; font-weight: 600; }
 .danger { background: var(--danger); border-color: var(--danger); color: #fff; }
-.round { width: 46px; height: 46px; padding: 0; border-radius: 50%; flex: none; font-size: 20px; display: grid; place-items: center; }
+.round { width: 46px; height: 46px; padding: 0; border-radius: 50%; flex: none; display: grid; place-items: center; }
 .plain { background: transparent; border-color: transparent; }
-.pill { border-radius: 999px; padding: 9px 12px; font-size: 12px; font-weight: 600; white-space: nowrap; flex: none;
-  background: #e6f4e0; border-color: #c5e0ba; color: #2e5f22; }
+.pill { border-radius: var(--r-pill); padding: 9px 12px; font-size: 12px; font-weight: 600; white-space: nowrap; flex: none;
+  background: var(--card); border-color: var(--line); color: var(--accent-dark); }
 @media (max-width: 360px) { #chatForm .pill { padding: 9px 8px; } }
 .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 
@@ -26,29 +44,30 @@ input:not([type=file]) { width: 100%; min-width: 0; padding: 11px 14px; border: 
 
 #app { height: 100%; display: flex; flex-direction: column; max-width: 900px; margin: 0 auto; }
 header { display: flex; align-items: center; gap: 10px; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top));
-  border-bottom: 1px solid var(--line); background: var(--card); box-shadow: 0 2px 8px rgba(67, 48, 31, .05); z-index: 1; }
-header #callBtn { flex: none; white-space: nowrap; padding: 11px 16px; border-radius: 999px; font-size: 15px; box-shadow: 0 2px 8px rgba(217, 138, 31, .35); }
+  border-bottom: 1px solid var(--line); background: var(--glass-bg); backdrop-filter: blur(var(--glass-blur)); z-index: 1; }
+header #callBtn { flex: none; white-space: nowrap; padding: 11px 18px; border-radius: var(--r-pill); font-size: 14px; }
 .who { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-.who strong { font-size: 16px; }
+.who strong { font-size: 15px; }
 .who span { font-size: 13px; color: var(--muted); }
-.who span.online { color: #2e8b45; font-weight: 600; }
+.who span.online { color: var(--accent-dark); font-weight: 600; }
 main { flex: 1; min-height: 0; position: relative; }
 .tab { position: absolute; inset: 0; display: none; flex-direction: column; }
 .tab.active { display: flex; }
-#tabs { display: flex; border-top: 1px solid var(--line); background: var(--card); padding-bottom: env(safe-area-inset-bottom);
-  box-shadow: 0 -2px 8px rgba(67, 48, 31, .05); }
+#tabs { display: flex; border-top: 1px solid var(--line); background: var(--glass-bg); backdrop-filter: blur(var(--glass-blur));
+  padding-bottom: env(safe-area-inset-bottom); }
 #tabs button { flex: 1; border: 0; border-radius: 0; background: none; display: flex; flex-direction: column; align-items: center;
-  gap: 2px; font-size: 22px; padding: 8px 4px 6px; color: var(--muted); transition: color .15s, background .15s; }
-#tabs button span { font-size: 12px; color: inherit; font-weight: 600; }
-#tabs button.active { color: var(--accent-dark); background: var(--bg); box-shadow: inset 0 3px var(--accent); }
-#tabs button.badge::after { content: "●"; color: var(--danger); font-size: 12px; position: absolute; margin-left: 30px; }
+  gap: 3px; padding: 9px 4px 7px; color: var(--muted); transition: color .15s, background .15s; }
+#tabs button .icon { width: 20px; height: 20px; }
+#tabs button span { font-size: 11px; color: inherit; font-weight: 600; letter-spacing: -0.01em; }
+#tabs button.active { color: var(--accent-dark); background: color-mix(in srgb, var(--accent) 10%, transparent); box-shadow: inset 0 2px var(--accent); }
+#tabs button.badge::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--danger); position: absolute; margin-left: 22px; margin-top: -4px; }
 
 #messages { flex: 1; overflow-y: auto; margin: 0; padding: 12px; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-#messages li { max-width: 80%; align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 8px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
-#messages li.mine { align-self: flex-end; background: #ffe6bd; }
-#messages li.bot { align-self: flex-start; background: #e6f4e0; border-color: #c5e0ba; }
+#messages li { max-width: 80%; align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); padding: 8px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+#messages li.mine { align-self: flex-end; background: color-mix(in srgb, var(--accent) 22%, var(--card)); border-color: transparent; }
+#messages li.bot { align-self: flex-start; background: var(--card); border-color: var(--accent-dark); }
 #messages time { display: block; font-size: 11px; color: var(--muted); text-align: right; }
-#messages img, #messages video { display: block; max-width: 100%; max-height: 240px; border-radius: 10px; }
+#messages img, #messages video { display: block; max-width: 100%; max-height: 240px; border-radius: var(--r-panel); }
 #messages audio { max-width: 100%; }
 #emojis { display: flex; overflow-x: auto; padding: 0 8px; flex: none; }
 #emojis button { border: 0; background: none; font-size: 24px; padding: 4px 8px; }
@@ -56,21 +75,26 @@ main { flex: 1; min-height: 0; position: relative; }
 .attach { cursor: pointer; }
 .attach input, .drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 
-#stage { position: relative; flex: 1; min-height: 0; background: #2b2018; overflow: hidden; }
+#stage { position: relative; flex: 1; min-height: 0; background: #0b0c0e; overflow: hidden; }
 #remoteVideo, #screenVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-#localVideo { position: absolute; right: 10px; top: 10px; width: 28%; max-width: 180px; border-radius: 12px; transform: scaleX(-1); }
+#localVideo { position: absolute; right: 10px; top: 10px; width: 28%; max-width: 180px; border-radius: var(--r-card);
+  border: 1px solid rgba(255, 255, 255, .12); transform: scaleX(-1); }
 #localVideo.back { transform: none; }
 #localVideo:not(.on), #remoteVideo:not(.on) { visibility: hidden; }
-#stage.sharing #remoteVideo { inset: auto auto 74px 10px; width: 28%; max-width: 200px; height: auto; border-radius: 12px; z-index: 2; }
-#stageHint { position: absolute; top: 45%; width: 100%; text-align: center; color: #f7e9d2; margin: 0; padding: 0 16px; }
+#stage.sharing #remoteVideo { inset: auto auto 74px 10px; width: 28%; max-width: 200px; height: auto; border-radius: var(--r-card); z-index: 2; }
+#stageHint { position: absolute; top: 45%; width: 100%; text-align: center; color: #f3f4f6; margin: 0; padding: 0 16px; }
 #callControls { position: absolute; bottom: 14px; left: 0; right: 0; display: flex; flex-wrap: wrap; justify-content: center;
-  gap: 8px; padding: 8px 10px; z-index: 3; margin: 0 10px; background: rgba(20, 14, 6, .4); backdrop-filter: blur(6px); border-radius: 999px; }
-#callControls button { box-shadow: 0 2px 6px rgba(0,0,0,.25); }
-#callControls .off { background: #777; }
+  gap: 8px; padding: 8px 10px; z-index: 3; margin: 0 10px; background: rgba(18, 20, 23, .55); backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, .08); border-radius: var(--r-pill); }
+#callControls button { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .1); color: #f3f4f6; }
+#callControls button.primary { background: var(--accent); border-color: var(--accent-dark); color: #1c1b19; }
+#callControls button.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+#callControls .off { background: rgba(226, 96, 92, .35); }
 #unmuteBtn:not([hidden]) { animation: glow 1.4s infinite; }
-@keyframes glow { 50% { box-shadow: 0 0 0 6px rgba(246, 183, 85, .35); } }
+@keyframes glow { 50% { box-shadow: 0 0 0 6px rgba(212, 197, 169, .3); } }
 /* Во время звонка на других вкладках видео остаётся маленьким окошком */
-#tab-video.mini { display: flex; inset: 6px 8px auto auto; width: 150px; height: 112px; z-index: 5; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 20px #0005; cursor: pointer; }
+#tab-video.mini { display: flex; inset: 6px 8px auto auto; width: 150px; height: 112px; z-index: 5; border-radius: var(--r-card);
+  overflow: hidden; border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 8px 24px rgba(0, 0, 0, .35); cursor: pointer; }
 #tab-video.mini :is(#callControls, #localVideo, #stageHint) { display: none; }
 #tab-video.mini #stage.sharing #remoteVideo { display: none; }
 
@@ -86,27 +110,30 @@ main { flex: 1; min-height: 0; position: relative; }
 .four button { border-radius: 50%; font-size: clamp(18px, 7vw, 38px); }
 .memory { grid-template-columns: repeat(4, 1fr); max-width: 360px; }
 .board button.win { background: #bfe8b5; }
-canvas { width: 100%; max-width: 600px; aspect-ratio: 4 / 3; background: #fff; border: 1px solid var(--line); border-radius: 14px; touch-action: none; }
+canvas { width: 100%; max-width: 600px; aspect-ratio: 4 / 3; background: #fff; border: 1px solid var(--line); border-radius: var(--r-panel); touch-action: none; }
 .palette button { width: 36px; height: 36px; border-radius: 50%; padding: 0; }
 .palette button.active { outline: 3px solid var(--text); }
 .c0 { background: #43301f; } .c1 { background: #d9534f; } .c2 { background: #f6b755; }
 .c3 { background: #2e8b45; } .c4 { background: #3b7dd8; } .c5 { background: #a259c4; } .c6 { background: #fff; }
 
-.drop { margin: 12px; padding: 24px; border: 2px dashed var(--accent-dark); border-radius: 18px; text-align: center; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
-.drop.over { background: #ffe6bd; }
+.drop { margin: 12px; padding: 24px; border: 1px dashed var(--accent-dark); border-radius: var(--r-panel); text-align: center; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.drop span { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.drop.over { background: color-mix(in srgb, var(--accent) 16%, var(--card)); }
 #fileList { list-style: none; margin: 0; padding: 0 12px 12px; overflow-y: auto; flex: 1; }
-#fileList li { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; overflow-wrap: anywhere; }
+#fileList li { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 10px 12px; margin-bottom: 8px; overflow-wrap: anywhere; }
 a.file { color: var(--text); font-weight: 600; }
 progress { width: 100%; accent-color: var(--accent-dark); }
 
-dialog { border: 1px solid var(--line); border-radius: 20px; padding: 20px; width: min(420px, 92vw); background: var(--bg); color: var(--text); text-align: center; }
-dialog::backdrop { background: #0007; }
+dialog { border: 1px solid var(--line); border-radius: var(--r-panel); padding: 20px; width: min(420px, 92vw);
+  background: var(--glass-bg); backdrop-filter: blur(var(--glass-blur)); color: var(--text); text-align: center; }
+dialog::backdrop { background: rgba(11, 12, 14, .55); }
 dialog input { margin-bottom: 8px; }
 #inviteBox { margin-bottom: 16px; }
-#toast { position: fixed; left: 50%; top: 70px; pointer-events: none; transform: translateX(-50%); background: var(--text); color: #fff; padding: 10px 16px; border-radius: 14px; width: max-content; max-width: 92vw; z-index: 20; }
+#toast { position: fixed; left: 50%; top: 70px; pointer-events: none; transform: translateX(-50%); background: var(--text);
+  color: var(--bg); padding: 10px 16px; border-radius: var(--r-panel); width: max-content; max-width: 92vw; z-index: 20; }
 /* Под маленькое окно звонка освобождаем место, чтобы оно не закрывало кнопки */
 main:has(> #tab-video.mini) > .tab.active { padding-top: 124px; }
 #status { cursor: pointer; }
-#checkResult { list-style: none; padding: 0; text-align: left; overflow-wrap: anywhere; }
+#checkResult { list-style: none; padding: 0; text-align: left; overflow-wrap: anywhere; font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace; font-size: 13px; }
 #checkResult li { padding: 3px 0; }
 #install ol { text-align: left; padding-left: 22px; }

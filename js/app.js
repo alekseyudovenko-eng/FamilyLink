@@ -7,13 +7,14 @@ import { createCall } from './call.js';
 import { createGames } from './games.js';
 import { createCheck } from './check.js';
 import { initInstall } from './install.js';
+import { PHONE } from './icons.js';
 
 const KEY = 'krumpet';
 // Два устройства, два фиксированных имени — никаких форм, кодов и ссылок при обычном открытии.
 // Секрет приходит ровно один раз, в личной ссылке на установку, и остаётся только в этом устройстве.
 const IDENTITIES = {
-  dad: { me: 'Папа', partner: 'Катя', call: '📞 Вызов Кате' },
-  daughter: { me: 'Катя', partner: 'Папа', call: '📞 Позвонить папе' },
+  dad: { me: 'Папа', partner: 'Катя', call: 'Вызов Кате' },
+  daughter: { me: 'Катя', partner: 'Папа', call: 'Позвонить папе' },
 };
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 
@@ -34,7 +35,7 @@ async function main(me) {
   const id = IDENTITIES[me.who];
   $('app').hidden = false;
   $('partnerName').textContent = id.partner;
-  $('callBtn').textContent = id.call;
+  $('callBtn').innerHTML = `${PHONE}<span>${id.call}</span>`;
 
   let tab = 'chat';
   const inCall = () => document.body.classList.contains('in-call');
