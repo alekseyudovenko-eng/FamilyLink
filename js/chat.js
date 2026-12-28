@@ -1,13 +1,16 @@
-import { $, el, uid } from './util.js';
+import { $, el, uid, toast } from './util.js';
+import * as buddy from './buddy.js';
 import * as store from './store.js';
 
 const EMOJIS = ['❤️', '😘', '🤗', '😂', '🥰', '👍', '🎉', '🌙', '☀️', '🐱', '🐶', '🦄', '🍪', '🧁'];
 
 export function createChat(net, files, notify) {
   const messages = new Map(); // id -> { record, node }
+  let thinking = false;
 
   function render(record, fileView) {
-    const node = el('li', { className: record.mine ? 'mine' : '' });
+    const node = el('li', { className: record.bot ? 'bot' : record.mine ? 'mine' : '' });
+    if (record.bot) node.append(el('b', { textContent: buddy.NAME }), el('br'));
     if (record.fileId) {
       const body = el('div', { textContent: '📎 Файл' });
       node.append(body);
@@ -30,21 +33,53 @@ export function createChat(net, files, notify) {
     node.querySelector('time').textContent = record.mine ? `${time} ${record.delivered ? '✓✓' : '🕓'}` : time;
   }
 
-  const transmit = (r) => net.send({ t: 'chat', id: r.id, text: r.text, at: r.at });
+  const transmit = (r) => net.send({ t: 'chat', id: r.id, text: r.text, at: r.at, ask: r.ask, bot: r.bot });
 
-  function sendText(text) {
-    const record = { id: uid(), text: text.trim(), at: Date.now(), mine: true, delivered: false };
+  function post(text, flags) {
+    const record = { id: uid(), text: text.trim(), at: Date.now(), mine: true, delivered: false, ...flags };
     if (!record.text) return;
     store.put('messages', record);
     render(record);
     transmit(record);
+    return record;
+  }
+
+  const forBuddy = (text) => buddy.enabled() && /^\s*крошк[ау](?![а-яё])/i.test(text);
+
+  // Ответ Крошки запрашивает то устройство, откуда спросили, и показывает обоим
+  async function sendText(text) {
+    if (!forBuddy(text)) return post(text);
+    if (thinking) return; // пока Крошка думает, второй вопрос не отправляем
+    const question = post(text, { ask: true });
+    if (!question) return;
+    thinking = true;
+    $('buddyBtn').disabled = true;
+    const wait = el('li', { className: 'bot', textContent: 'Крошка придумывает…' });
+    $('messages').append(wait);
+    wait.scrollIntoView({ block: 'end' });
+    const history = [...messages.values()].map((m) => m.record).filter((r) => r.ask || r.bot)
+      .slice(-8).map((r) => ({ role: r.bot ? 'assistant' : 'user', content: r.text }));
+    try { post(await buddy.ask(history), { bot: true }); }
+    catch (e) { toast(e.message.startsWith('Крошка') ? e.message : 'Крошка не отвечает. Проверь интернет'); }
+    wait.remove();
+    thinking = false;
+    $('buddyBtn').disabled = false;
   }
 
   $('chatForm').addEventListener('submit', (e) => {
     e.preventDefault();
-    sendText($('chatInput').value);
+    const text = $('chatInput').value;
+    if (forBuddy(text) && thinking) return toast('Крошка ещё думает над прошлым вопросом'); // текст остаётся в поле
+    sendText(text);
     $('chatInput').value = '';
   });
+  $('buddyBtn').hidden = !buddy.enabled();
+  $('buddyBtn').onclick = () => {
+    if (thinking) return;
+    const text = $('chatInput').value.trim() || 'расскажи что-нибудь смешное';
+    sendText(forBuddy(text) ? text : `Крошка, ${text}`);
+    $('chatInput').value = '';
+  };
   for (const e of EMOJIS) $('emojis').append(el('button', { type: 'button', textContent: e, onclick: () => sendText(e) }));
 
   return {
@@ -62,10 +97,11 @@ export function createChat(net, files, notify) {
       if (msg.t === 'chat') {
         net.send({ t: 'ack', id: msg.id });
         if (messages.has(msg.id)) return;
-        const record = { id: String(msg.id), text: String(msg.text).slice(0, 4000), at: Number(msg.at) || Date.now(), mine: false };
+        const record = { id: String(msg.id), text: String(msg.text).slice(0, 4000), at: Number(msg.at) || Date.now(), mine: false,
+          ask: !!msg.ask, bot: !!msg.bot };
         store.put('messages', record);
         render(record);
-        notify('chat', record.text);
+        notify('chat', record.bot ? `${buddy.NAME}: ${record.text}` : record.text);
       } else if (msg.t === 'ack') {
         const item = messages.get(msg.id);
         if (!item || item.record.delivered) return;

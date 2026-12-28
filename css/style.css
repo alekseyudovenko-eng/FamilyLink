@@ -37,6 +37,7 @@ main { flex: 1; min-height: 0; position: relative; }
 #messages { flex: 1; overflow-y: auto; margin: 0; padding: 12px; list-style: none; display: flex; flex-direction: column; gap: 8px; }
 #messages li { max-width: 80%; align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 8px 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
 #messages li.mine { align-self: flex-end; background: #ffe6bd; }
+#messages li.bot { align-self: flex-start; background: #e6f4e0; border-color: #c5e0ba; }
 #messages time { display: block; font-size: 11px; color: var(--muted); text-align: right; }
 #messages img, #messages video { display: block; max-width: 100%; max-height: 240px; border-radius: 10px; }
 #messages audio { max-width: 100%; }
