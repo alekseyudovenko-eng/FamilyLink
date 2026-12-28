@@ -7,12 +7,14 @@ export function createCall(net, { showVideo, getName }) {
   // restoring — разговор шёл, связь оборвалась, ждём, чтобы соединиться заново
   let state = 'idle'; // idle | calling | ringing | connecting | active | restoring
   let restoreUntil, restoreRetry;
-  let local = null, camera = null, share = null, screenIn = null, facing = 'user', ringTimer;
+  let local = null, camera = null, share = null, screenIn = null, facing = 'user', flipping = false, ringTimer;
   const canShare = !!navigator.mediaDevices?.getDisplayMedia;
 
   function update() {
     const inCall = state !== 'idle';
-    for (const id of ['micBtn', 'camBtn', 'flipBtn']) $(id).hidden = !local;
+    $('micBtn').hidden = !local;
+    for (const id of ['camBtn', 'flipBtn']) $(id).hidden = !local?.getVideoTracks().length && !flipping;
+    $('localVideo').classList.toggle('back', facing === 'environment'); // заднюю камеру не отзеркаливаем
     $('hangupBtn').hidden = !inCall;
     $('callBtn').disabled = !net.ready || inCall;
     $('shareBtn').disabled = !net.ready;
@@ -128,6 +130,7 @@ export function createCall(net, { showVideo, getName }) {
   function reset() {
     stop(local);
     local = null;
+    facing = 'user'; // каждый звонок начинается с передней камеры
     dropRemote();
     setVideo($('localVideo'), null);
     $('micBtn').classList.remove('off');
@@ -194,23 +197,34 @@ export function createCall(net, { showVideo, getName }) {
     $(button).classList.toggle('off', !track.enabled);
   }
 
+  async function openCamera(facingMode) {
+    try { return (await navigator.mediaDevices.getUserMedia({ video: { facingMode } })).getVideoTracks()[0]; }
+    catch { return null; }
+  }
+
   async function flip() {
-    const old = local?.getVideoTracks()[0];
-    if (!old) return;
-    facing = facing === 'user' ? 'environment' : 'user';
+    const stream = local;
+    const old = stream?.getVideoTracks()[0];
+    if (!old || flipping) return;
+    flipping = true;
     const enabled = old.enabled;
+    const want = facing === 'user' ? 'environment' : 'user';
     old.stop(); // многие телефоны не открывают вторую камеру, пока занята первая
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing } });
-      const track = stream.getVideoTracks()[0];
-      if (!local) return track.stop();
-      track.enabled = enabled;
-      local.removeTrack(old);
-      local.addTrack(track);
-      const sender = camera?.peerConnection?.getSenders().find((s) => s.track?.kind === 'video' || s.track === old);
-      await sender?.replaceTrack(track);
-      setVideo($('localVideo'), local);
-    } catch { toast('Не получилось переключить камеру'); }
+    let track = await openCamera({ exact: want });
+    const switched = !!track;
+    track ??= await openCamera(facing); // нужной камеры нет: возвращаем прежнюю, чтобы видео не пропало
+    flipping = false;
+    if (local !== stream) return track?.stop(); // пока открывали, звонок закончился
+    if (!track) return toast('Не получилось переключить камеру');
+    if (switched) facing = want;
+    toast(!switched ? 'Другой камеры не нашлось' : want === 'user' ? 'Передняя камера' : 'Задняя камера');
+    track.enabled = enabled;
+    stream.removeTrack(old);
+    stream.addTrack(track);
+    const sender = camera?.peerConnection?.getSenders().find((s) => s.track?.kind === 'video' || s.track === old);
+    await sender?.replaceTrack(track).catch(() => {});
+    setVideo($('localVideo'), stream);
+    update();
   }
 
   $('callBtn').onclick = invite;
