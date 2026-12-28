@@ -20,18 +20,18 @@ export async function createNet({ secret, role, name, on }) {
 
   function start() {
     peer = new Peer(myId, window.KRUMPET_CONFIG.peer);
-    peer.on('open', () => { on.status('waiting'); dial(); });
+    peer.on('open', () => { if (!ready) on.status('waiting'); dial(); });
     peer.on('connection', (c) => (role === 'a' && c.peer === otherId ? setup(c) : c.close()));
     peer.on('call', (call) => {
       // Принимаем видео только от проверенного собеседника
       if (ready && call.peer === otherId) on.media(call);
       else call.close();
     });
-    peer.on('disconnected', () => setTimeout(() => !peer.destroyed && peer.reconnect(), 2000));
+    peer.on('disconnected', () => setTimeout(() => !peer.destroyed && peer.disconnected && peer.reconnect(), 2000));
     peer.on('error', (err) => {
       if (err.type === 'peer-unavailable') { dialing = null; return retry(); }
       if (err.type === 'unavailable-id') on.status('busy');
-      else on.status('offline');
+      else if (!ready) on.status('offline'); // прямая связь может работать и без сервера поиска
       if (peer.destroyed) { clearTimeout(retryTimer); retryTimer = setTimeout(start, 4000); }
       else retry();
     });
@@ -102,6 +102,12 @@ export async function createNet({ secret, role, name, on }) {
       }
     }
   }
+
+  // Сменилась сеть (например, Wi-Fi на мобильную): старое соединение с сервером поиска может
+  // молча умереть, поэтому открываем его заново
+  addEventListener('online', () => {
+    if (peer && !peer.destroyed && !peer.disconnected) peer.disconnect();
+  });
 
   setInterval(() => {
     if (!ready) return;

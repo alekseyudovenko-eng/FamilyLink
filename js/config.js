@@ -6,6 +6,8 @@
 // TURN пересылает зашифрованный поток, когда прямой путь невозможен.
 // Здесь можно указать свой TURN-сервер вместо общего сервера PeerJS.
 window.KRUMPET_CONFIG = {
+  // Адрес помощника для ИИ-собеседника Крошки (код в worker/companion.js). Пока пусто, Крошки в приложении нет.
+  companion: 'https://silent-wind-cd31.aleksey-udovenko.workers.dev',
   peer: {
     config: {
       sdpSemantics: 'unified-plan',
