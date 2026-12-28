@@ -5,6 +5,9 @@ export function createCall(net, { showVideo, getName }) {
   let state = 'idle'; // idle | calling | ringing | connecting | active
   let local = null, camera = null, share = null, screenIn = null, facing = 'user', ringTimer;
   const canShare = !!navigator.mediaDevices?.getDisplayMedia;
+  // Некоторые браузеры (особенно Safari на iPhone) не разрешают включить звук автоматически,
+  // если звонок начался не прямо в этот же клик. Тогда звук откладывается до ответного нажатия.
+  const muffled = new Set();
 
   function update() {
     const inCall = state !== 'idle';
@@ -13,6 +16,7 @@ export function createCall(net, { showVideo, getName }) {
     $('callBtn').disabled = !net.ready || inCall;
     $('shareBtn').disabled = !net.ready;
     $('shareBtn').classList.toggle('off', !!share);
+    $('unmuteBtn').hidden = muffled.size === 0;
     const sharing = !$('screenVideo').hidden;
     $('stage').classList.toggle('sharing', sharing);
     $('stageHint').textContent =
@@ -52,7 +56,21 @@ export function createCall(net, { showVideo, getName }) {
   function setVideo(video, stream) {
     video.srcObject = stream;
     video.classList.toggle('on', !!stream);
-    if (stream) video.play().catch(() => { video.muted = true; video.play().catch(() => {}); });
+    muffled.delete(video);
+    if (!stream) return update();
+    video.play().catch(() => {
+      // Браузер не дал включить звук сам — покажем кнопку, нажатие на неё само по себе разрешит звук.
+      video.muted = true;
+      video.play().catch(() => {});
+      muffled.add(video);
+      update();
+    });
+  }
+
+  function unmute() {
+    for (const video of muffled) video.muted = false;
+    muffled.clear();
+    update();
   }
 
   async function startLocal(expected) {
@@ -175,6 +193,7 @@ export function createCall(net, { showVideo, getName }) {
   $('camBtn').onclick = () => toggle('video', 'camBtn');
   $('flipBtn').onclick = flip;
   $('shareBtn').onclick = toggleShare;
+  $('unmuteBtn').onclick = unmute;
   $('fullBtn').onclick = () => {
     const video = $('screenVideo').hidden ? $('remoteVideo') : $('screenVideo');
     if ($('stage').requestFullscreen) $('stage').requestFullscreen().catch(() => {});
