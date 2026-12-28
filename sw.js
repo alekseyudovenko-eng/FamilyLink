@@ -1,5 +1,5 @@
 // Сначала сеть (чтобы обновления приходили сразу), кэш — запасной вариант без интернета.
-const CACHE = 'krumpet-v3';
+const CACHE = 'krumpet-v4';
 // Всё приложение скачивается сразу при первом открытии
 const FILES = ['./', 'css/style.css', 'lib/peerjs.min.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
   ...['app', 'buddy', 'call', 'chat', 'check', 'config', 'files', 'games', 'install', 'net', 'sound', 'store', 'util', 'wake'].map((n) => `js/${n}.js`)];

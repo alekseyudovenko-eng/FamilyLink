@@ -44,23 +44,23 @@ export function createChat(net, files, notify) {
     return record;
   }
 
-  const forBuddy = (text) => buddy.enabled() && /^\s*крошк[ау](?![а-яё])/i.test(text);
+  const forBuddy = (text) => buddy.enabled() && /^\s*крумпет(?![а-яё])/i.test(text);
 
-  // Ответ Крошки запрашивает то устройство, откуда спросили, и показывает обоим
+  // Ответ бота запрашивает то устройство, откуда спросили, и показывает обоим
   async function sendText(text) {
     if (!forBuddy(text)) return post(text);
-    if (thinking) return; // пока Крошка думает, второй вопрос не отправляем
+    if (thinking) return; // пока бот думает, второй вопрос не отправляем
     const question = post(text, { ask: true });
     if (!question) return;
     thinking = true;
     $('buddyBtn').disabled = true;
-    const wait = el('li', { className: 'bot', textContent: 'Крошка придумывает…' });
+    const wait = el('li', { className: 'bot', textContent: 'Крумпет придумывает…' });
     $('messages').append(wait);
     wait.scrollIntoView({ block: 'end' });
     const history = [...messages.values()].map((m) => m.record).filter((r) => r.ask || r.bot)
       .slice(-8).map((r) => ({ role: r.bot ? 'assistant' : 'user', content: r.text }));
     try { post(await buddy.ask(history), { bot: true }); }
-    catch (e) { toast(e.message.startsWith('Крошка') ? e.message : 'Крошка не отвечает. Проверь интернет'); }
+    catch (e) { toast(e.message.startsWith('Крумпет') ? e.message : 'Крумпет не отвечает. Проверь интернет'); }
     wait.remove();
     thinking = false;
     $('buddyBtn').disabled = false;
@@ -69,7 +69,7 @@ export function createChat(net, files, notify) {
   $('chatForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const text = $('chatInput').value;
-    if (forBuddy(text) && thinking) return toast('Крошка ещё думает над прошлым вопросом'); // текст остаётся в поле
+    if (forBuddy(text) && thinking) return toast('Крумпет ещё думает над прошлым вопросом'); // текст остаётся в поле
     sendText(text);
     $('chatInput').value = '';
   });
@@ -77,7 +77,7 @@ export function createChat(net, files, notify) {
   $('buddyBtn').onclick = () => {
     if (thinking) return;
     const text = $('chatInput').value.trim() || 'расскажи что-нибудь смешное';
-    sendText(forBuddy(text) ? text : `Крошка, ${text}`);
+    sendText(forBuddy(text) ? text : `Крумпет, ${text}`);
     $('chatInput').value = '';
   };
   for (const e of EMOJIS) $('emojis').append(el('button', { type: 'button', textContent: e, onclick: () => sendText(e) }));
