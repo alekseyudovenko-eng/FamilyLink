@@ -1,14 +1,18 @@
 // Крумпет-бот — смешной собеседник в приложении Крумпет.
 // Это код для Cloudflare Worker: он не часть сайта, его нужно один раз вставить в Cloudflare
-// и добавить привязку Workers AI с именем AI (см. README). Ключи не нужны.
+// и добавить секрет GEMINI_API_KEY (см. README). Зовёт Gemini напрямую (не Workers AI), потому
+// что только так можно включить встроенный поиск Google — бот может ответить на вопрос
+// "что сейчас происходит/какая погода" актуальными данными, а не только тем, что помнит.
 
 const SITE = 'https://alekseyudovenko-eng.github.io'; // только этот сайт может спрашивать из браузера
-const MODEL = '@cf/google/gemma-4-26b-a4b-it';
+const MODEL = 'gemini-3.5-flash-lite';
 
 const SYSTEM = `Ты Крумпет-бот — весёлый, дружелюбный и по-настоящему эрудированный собеседник в семейном приложении «Крумпет».
 Отвечай как персонаж по имени Крумпет, но не путай себя с самим приложением, если об этом спросят.
 С тобой разговаривают девочка 11 лет и взрослый. Говори с ней как с умным человеком её возраста, без сюсюканья
 и чрезмерного упрощения, но понятно. Отвечай по-русски.
+У тебя есть доступ к актуальному поиску в интернете — пользуйся им для вопросов о текущих событиях, погоде,
+ценах, результатах матчей и любых "свежих" фактах, и прямо говори, что посмотрел это только что.
 Если спрашивают что-то настоящее — отвечай точно, подробно и интересно: объясняй, почему это так, добавляй
 любопытные детали и примеры, не бойся дать развёрнутый ответ на 3–6 предложений, если тема того стоит.
 Не выдумывай факты и не бойся сказать «я не уверен», если не знаешь точно.
@@ -35,12 +39,30 @@ const CHECK = `Ты проверяешь переписку в приложен�
 
 const DEFLECT = 'Ой, я запутался в собственных крошках! 🙃 Давай про что-нибудь другое. А если тебя что-то тревожит, обязательно расскажи маме или папе.';
 
-async function run(env, messages, temperature) {
-  const result = await env.AI.run(MODEL, {
-    messages, temperature, max_completion_tokens: 700, chat_template_kwargs: { enable_thinking: false },
+const SAFETY_SETTINGS = [
+  'HARM_CATEGORY_HARASSMENT', 'HARM_CATEGORY_HATE_SPEECH',
+  'HARM_CATEGORY_SEXUALLY_EXPLICIT', 'HARM_CATEGORY_DANGEROUS_CONTENT',
+].map((category) => ({ category, threshold: 'BLOCK_LOW_AND_ABOVE' }));
+
+// messages — формат {role:'user'|'assistant', content}; Gemini хочет {role:'user'|'model', parts:[{text}]}.
+async function callGemini(env, system, messages, { search = false } = {}) {
+  const contents = messages.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }));
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${env.GEMINI_MODEL || MODEL}:generateContent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY ?? '' },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] },
+      contents,
+      generationConfig: { maxOutputTokens: 700, temperature: search ? 0.7 : 0 },
+      ...(search ? { tools: [{ googleSearch: {} }] } : {}),
+      safetySettings: SAFETY_SETTINGS,
+    }),
   });
-  const text = result?.choices?.[0]?.message?.content ?? result?.response ?? '';
-  return String(text).replace(/<think>[\s\S]*?<\/think>/g, '').trim();
+  if (!res.ok) throw new Error(`gemini ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  const data = await res.json();
+  const text = (data.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('');
+  if (!text) throw new Error(data.candidates?.[0]?.finishReason === 'SAFETY' ? 'safety' : 'empty');
+  return text.trim();
 }
 
 // Берём последние реплики, обрезаем длинные, склеиваем соседние от одной стороны
@@ -66,23 +88,23 @@ export default {
     };
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     if (request.method !== 'POST') return new Response(null, { status: 405, headers });
+    if (!env.GEMINI_API_KEY) return Response.json({ reply: 'Крумпет ещё не настроен (не задан GEMINI_API_KEY)' }, { status: 500, headers });
 
     let messages;
     try { messages = clean((await request.json()).messages); } catch { messages = []; }
     if (messages.at(-1)?.role !== 'user') return new Response(null, { status: 400, headers });
 
     try {
-      const reply = (await run(env, [{ role: 'system', content: SYSTEM }, ...messages], 0.7)).slice(0, 1200);
+      const reply = (await callGemini(env, SYSTEM, messages, { search: true })).slice(0, 1200);
       if (!reply) return new Response(null, { status: 502, headers });
-      // Вторая проверка ответа. Всё, что не получило «МОЖНО», ребёнку не показываем.
-      const verdict = await run(env, [
-        { role: 'system', content: CHECK },
+      // Вторая проверка ответа (без поиска — тут он не нужен). Всё, что не получило «МОЖНО», ребёнку не показываем.
+      const verdict = await callGemini(env, CHECK, [
         { role: 'user', content: `Вопрос: ${messages.at(-1).content}\nОтвет: ${reply}` },
-      ], 0);
+      ]);
       return Response.json({ reply: /^[\s"'«*.]*можно/i.test(verdict) ? reply : DEFLECT }, { headers });
     } catch (e) {
-      // 4006 — кончился бесплатный дневной лимит Workers AI
-      return new Response(null, { status: /4006|daily|neuron/i.test(String(e)) ? 429 : 502, headers });
+      // 429 — кончилась бесплатная квота Gemini на сегодня
+      return new Response(null, { status: /429|quota|resource_exhausted/i.test(String(e)) ? 429 : 502, headers });
     }
   },
 };
